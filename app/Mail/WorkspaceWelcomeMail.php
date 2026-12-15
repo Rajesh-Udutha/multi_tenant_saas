@@ -32,7 +32,7 @@ class WorkspaceWelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Welcome to {$this->company->name} - Your Workspace is ready!"
+            subject: "Welcome to {$this->company->name} - Account is created!"
         );
     }
 

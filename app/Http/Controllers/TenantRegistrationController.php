@@ -25,12 +25,28 @@ class TenantRegistrationController extends Controller
         ]);
         
         try{
-            [$company, $owner] = DB::transaction(function() use ($validated){
+            $slug = Str::slug($validated['company_name']);
+            $subdomain = strtolower($validated['subdomain']);
+            $company_data = Company::where('name', $validated['company_name'])
+            ->orWhere('slug', $slug)
+            ->orWhere('subdomain', $subdomain)->exists();
+
+            $user_email = User::where('email', $validated['email'])->exists();
+
+            if($company_data || $user_email){
+                 return response()->json([
+                    'success' => false,
+                    'message' => 'Company or WorkEmail has already exists. Please try again.'
+                    
+                ], 409);
+            }
+
+            [$company, $owner] = DB::transaction(function() use ($validated, $slug, $subdomain){
                 //create company
                 $company = Company::create([
                     'name'      => $validated['company_name'],
-                    'slug'      => Str::slug($validated['company_name']),
-                    'subdomain' => strtolower($validated['subdomain']),
+                    'slug'      => $slug,
+                    'subdomain' => $subdomain,
                     'status'    => 'trialing',
                     'trial_ends_at' => now()->addDays(14),
                 ]);
@@ -66,7 +82,7 @@ class TenantRegistrationController extends Controller
                 // 3. Return JSON to React (Status 201 Created)
                 return response()->json([
                     'success' => true,
-                    'message' => 'Workspace created successfully.',
+                    'message' => 'Account created successfully.',
                     'login_url' => $loginUrl,
                     'company' => $company,
                 ], 201);

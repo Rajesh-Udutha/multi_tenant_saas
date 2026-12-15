@@ -19,8 +19,14 @@ class AuthController extends Controller
         ]);
         
         $user = User::where('email', $validated['email'])->first();
-        
-        
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No user exists with the provided details'
+            ], 422);
+        }
+
         $company = app("tenant");
         
         if ($company && $company->id !== $user->company_id) {
@@ -65,6 +71,12 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
         
         $company = app("tenant");
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No user exists with the provided details'
+            ], 422);
+        }
         
         if ($company && $company->id !== $user->company_id) {
             return response()->json([
