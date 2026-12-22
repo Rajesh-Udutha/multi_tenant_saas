@@ -1,4 +1,4 @@
-export function validateCompanyRegistrationForm(form) {
+export function validateCompanyRegistrationForm(form, passwordFlag = true) {
     const errors = {};
 
     // Common personal & disposable domains
@@ -37,23 +37,26 @@ export function validateCompanyRegistrationForm(form) {
         errors.name = 'Full Name is required.';
     }
 
-
-    if (!form.password.trim()) {
-        errors.password = "Password is required.";
-    } else if (form.password.length < 8) {
-        errors.password = "Password must be at least 8 characters.";
-    } else {
-        if (!form.password_confirmation.trim()) {
-            errors.password = "Please confirm password.";
-        } else if (form.password !== form.password_confirmation) {
-            errors.password = "Passwords do not match.";
+    if (passwordFlag) {
+        if (!form.password.trim()) {
+            errors.password = "Password is required.";
+        } else if (form.password.length < 8) {
+            errors.password = "Password must be at least 8 characters.";
+        } else {
+            if (!form.password_confirmation.trim()) {
+                errors.password = "Please confirm password.";
+            } else if (form.password !== form.password_confirmation) {
+                errors.password = "Passwords do not match.";
+            }
         }
-    }
 
 
 
-    if (!form.terms) {
-        errors.terms = 'Please agree to terms and conditions';
+        if (!form.terms) {
+            errors.terms = 'Please agree to terms and conditions';
+        }
+
+
     }
 
     return errors;

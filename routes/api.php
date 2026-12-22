@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\TenantRegistrationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -16,4 +17,6 @@ Route::middleware('tenant')->group(function(){
     Route::post('/forgot_password', [AuthController::class, 'forgot_password']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])
     ->name('password.reset');
+    Route::get('/companies', [CompanyController::class, 'index']);
+    Route::post('/add_company', [CompanyController::class, 'addCompany']);
 });
